@@ -1,0 +1,40 @@
+# Genel
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Node.js
+node_modules/
+dist/
+coverage/
+.npm
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Go
+*.exe
+*.test
+vendor/
+
+# Java
+target/
+*.class
+*.jar
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker volumes
+scylla-data/
+
+# OS
+*.DS_Store

@@ -1,0 +1,177 @@
+### X Clone — ScyllaDB Backend API Tests
+### VS Code REST Client / IntelliJ HTTP Client format
+### Kullanım: VS Code'da "REST Client" eklentisi yükle, "Send Request" tıkla
+
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### ─── HEALTH ────────────────────────────────────────────
+
+### GET /health — ScyllaDB bağlantı kontrolü
+GET {{baseUrl}}/health
+
+### ─── USERS ────────────────────────────────────────────
+
+### POST /register — Kullanıcı kayıt
+# @name registerAlice
+POST {{baseUrl}}/register
+Content-Type: {{contentType}}
+
+{
+  "username": "alice",
+  "display_name": "Alice Yilmaz",
+  "bio": "ScyllaDB fan, NoSQL enthusiast"
+}
+
+###
+
+### POST /register — İkinci kullanıcı (Bob)
+# @name registerBob
+POST {{baseUrl}}/register
+Content-Type: {{contentType}}
+
+{
+  "username": "bob",
+  "display_name": "Bob Kaya",
+  "bio": "Backend developer"
+}
+
+###
+
+### POST /register — Duplicate username testi (409 beklenir)
+POST {{baseUrl}}/register
+Content-Type: {{contentType}}
+
+{
+  "username": "alice",
+  "display_name": "Another Alice"
+}
+
+###
+
+### GET /users/:username — Profil getir
+GET {{baseUrl}}/users/alice
+
+###
+
+### ─── TWEETS ─────────────────────────────────────────────
+
+### POST /tweets — Tweet at (aşağıdaki user_id'yi registerAlice'den al)
+# @name postTweet
+POST {{baseUrl}}/tweets
+Content-Type: {{contentType}}
+
+{
+  "user_id": "ALICE_USER_ID",
+  "content": "Merhaba NoSQL dünyası! #scylladb #nosql #widecolumn"
+}
+
+###
+
+### POST /tweets — Hashtag tweet
+POST {{baseUrl}}/tweets
+Content-Type: {{contentType}}
+
+{
+  "user_id": "ALICE_USER_ID",
+  "content": "ScyllaDB'de bucketing ile hot partition önlüyoruz! #scylladb #distributed"
+}
+
+###
+
+### POST /tweets — 280 karakter limiti aşımı (400 beklenir)
+POST {{baseUrl}}/tweets
+Content-Type: {{contentType}}
+
+{
+  "user_id": "ALICE_USER_ID",
+  "content": "Bu tweet çok uzun. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in volup."
+}
+
+###
+
+### GET /users/:username/tweets — Kullanıcı tweet'leri (DESC sıralı)
+GET {{baseUrl}}/users/alice/tweets
+
+###
+
+### ─── FOLLOW ─────────────────────────────────────────────
+
+### POST /follow — Bob'un Alice'i takip etmesi
+POST {{baseUrl}}/follow
+Content-Type: {{contentType}}
+
+{
+  "follower_id": "BOB_USER_ID",
+  "followee_id": "ALICE_USER_ID"
+}
+
+###
+
+### POST /follow — Kendini takip etme (400 beklenir)
+POST {{baseUrl}}/follow
+Content-Type: {{contentType}}
+
+{
+  "follower_id": "ALICE_USER_ID",
+  "followee_id": "ALICE_USER_ID"
+}
+
+###
+
+### DELETE /follow — Takibi bırak
+DELETE {{baseUrl}}/follow
+Content-Type: {{contentType}}
+
+{
+  "follower_id": "BOB_USER_ID",
+  "followee_id": "ALICE_USER_ID"
+}
+
+###
+
+### ─── TIMELINE ────────────────────────────────────────────
+
+### GET /timeline/:user_id — Home timeline (denormalize — JOIN yok)
+GET {{baseUrl}}/timeline/BOB_USER_ID
+
+###
+
+### ─── LIKES (COUNTER) ─────────────────────────────────────
+
+### POST /tweets/:tweet_id/like — Beğen (COUNTER +1)
+POST {{baseUrl}}/tweets/TWEET_ID/like
+
+###
+
+### POST /tweets/:tweet_id/like — Tekrar beğen (COUNTER +2)
+POST {{baseUrl}}/tweets/TWEET_ID/like
+
+###
+
+### GET /tweets/:tweet_id/likes — Like sayısı (2 beklenir)
+GET {{baseUrl}}/tweets/TWEET_ID/likes
+
+###
+
+### DELETE /tweets/:tweet_id/like — Beğeniyi geri al (COUNTER -1)
+DELETE {{baseUrl}}/tweets/TWEET_ID/like
+
+###
+
+### ─── HASHTAGS (BUCKETING) ────────────────────────────────
+
+### GET /hashtags/:tag — Bugünün bucket'ı
+GET {{baseUrl}}/hashtags/scylladb
+
+###
+
+### GET /hashtags/:tag?date= — Belirli gün bucket
+GET {{baseUrl}}/hashtags/scylladb?date=2026-04-09
+
+###
+
+### GET /hashtags/:tag — Var olmayan hashtag (boş array beklenir)
+GET {{baseUrl}}/hashtags/nonexistenthashtag123
+
+###
